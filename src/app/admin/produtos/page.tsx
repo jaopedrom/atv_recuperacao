@@ -1,6 +1,8 @@
 import prisma from "@/src/prisma";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ProdutoDialog } from "./components/ProdutoDialog";
+import { DeleteProdutoDialog } from "./components/DeleteProdutoDialog";
 
 export default async function AdminProdutosPage() {
     const produtos = await prisma.produto.findMany({
@@ -8,11 +10,16 @@ export default async function AdminProdutosPage() {
         orderBy: { nome: 'asc' }
     });
 
+    const categorias = await prisma.categoria.findMany({
+        select: { id: true, nome: true },
+        orderBy: { nome: 'asc' }
+    });
+
     return (
         <div>
             <div className="flex justify-between items-center mb-8">
                 <h1 className="text-3xl font-bold text-gray-800">Gerenciar Produtos</h1>
-                <Button className="bg-blue-600 hover:bg-blue-700">Novo Produto</Button>
+                <ProdutoDialog categorias={categorias} />
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -53,9 +60,15 @@ export default async function AdminProdutosPage() {
                                             {prod.estoque}
                                         </span>
                                     </td>
-                                    <td className="p-4 text-right">
-                                        <Button variant="outline" size="sm" className="mr-2">Editar</Button>
-                                        <Button variant="destructive" size="sm">Excluir</Button>
+                                    <td className="p-4 text-right flex justify-end gap-2">
+                                        <ProdutoDialog 
+                                            produto={prod} 
+                                            categorias={categorias}
+                                            trigger={<Button variant="outline" size="sm">Editar</Button>} 
+                                        />
+                                        <DeleteProdutoDialog 
+                                            produto={prod} 
+                                        />
                                     </td>
                                 </tr>
                             ))

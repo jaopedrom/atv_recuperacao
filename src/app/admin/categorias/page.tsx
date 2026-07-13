@@ -1,6 +1,8 @@
 import prisma from "@/src/prisma";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { CategoriaDialog } from "./components/CategoriaDialog";
+import { DeleteCategoriaDialog } from "./components/DeleteCategoriaDialog";
 
 export default async function AdminCategoriasPage() {
     const categorias = await prisma.categoria.findMany({
@@ -12,7 +14,7 @@ export default async function AdminCategoriasPage() {
         <div>
             <div className="flex justify-between items-center mb-8">
                 <h1 className="text-3xl font-bold text-gray-800">Gerenciar Categorias</h1>
-                <Button className="bg-blue-600 hover:bg-blue-700">Nova Categoria</Button>
+                <CategoriaDialog />
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -36,9 +38,14 @@ export default async function AdminCategoriasPage() {
                                 <tr key={cat.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="p-4 font-medium text-gray-900">{cat.nome}</td>
                                     <td className="p-4 text-center text-gray-600">{cat._count.produtos}</td>
-                                    <td className="p-4 text-right">
-                                        <Button variant="outline" size="sm" className="mr-2">Editar</Button>
-                                        <Button variant="destructive" size="sm">Excluir</Button>
+                                    <td className="p-4 text-right flex justify-end gap-2">
+                                        <CategoriaDialog 
+                                            categoria={cat} 
+                                            trigger={<Button variant="outline" size="sm">Editar</Button>} 
+                                        />
+                                        <DeleteCategoriaDialog 
+                                            categoria={cat} 
+                                        />
                                     </td>
                                 </tr>
                             ))

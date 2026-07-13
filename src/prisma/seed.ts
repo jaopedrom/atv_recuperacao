@@ -174,10 +174,12 @@ async function main() {
     await prisma.pedido.deleteMany({});
     await prisma.itemCarrinho.deleteMany({});
     await prisma.carrinho.deleteMany({});
+    await prisma.endereco.deleteMany({});
     await prisma.produto.deleteMany({});
     await prisma.categoria.deleteMany({});
     await prisma.usuario.deleteMany({});
     await prisma.cupom.deleteMany({});
+    await prisma.metodoPagamento.deleteMany({});
 
     // ---------------------------------------------------
     // CATEGORIAS
@@ -271,6 +273,44 @@ async function main() {
         usuariosClientes.push(usuario);
     }
     console.log(`${usuariosClientes.length + 1} usuários criados (incluindo admin).`);
+
+    // ---------------------------------------------------
+    // ENDEREÇOS
+    // ---------------------------------------------------
+    const ruas = ['Rua das Flores', 'Av. Paulista', 'Rua Augusta', 'Av. Brasil', 'Rua XV de Novembro', 'Rua Direita', 'Av. Afonso Pena'];
+    const bairros = ['Centro', 'Jardins', 'Pinheiros', 'Vila Madalena', 'Copacabana', 'Ipanema', 'Savassi'];
+    const cidades = ['São Paulo', 'Rio de Janeiro', 'Belo Horizonte', 'Curitiba', 'Porto Alegre', 'Salvador', 'Recife'];
+    const estados = ['SP', 'RJ', 'MG', 'PR', 'RS', 'BA', 'PE'];
+
+    for (const usuario of usuariosClientes) {
+        // Apenas 80% dos usuários terão endereço cadastrado
+        if (randomBool(0.8)) {
+            await prisma.endereco.create({
+                data: {
+                    rua: randomItem(ruas),
+                    numero: randomInt(1, 9999).toString(),
+                    bairro: randomItem(bairros),
+                    cidade: randomItem(cidades),
+                    estado: randomItem(estados),
+                    cep: randomDigits(8),
+                    complemento: randomBool(0.3) ? `Apto ${randomInt(1, 100)}` : null,
+                    usuarioId: usuario.id,
+                }
+            });
+        }
+    }
+    console.log(`Endereços criados para os usuários.`);
+
+    // ---------------------------------------------------
+    // MÉTODOS DE PAGAMENTO
+    // ---------------------------------------------------
+    const metodosPagamento = ['Cartão de Crédito', 'Cartão de Débito', 'PIX', 'Boleto Bancário'];
+    for (const metodo of metodosPagamento) {
+        await prisma.metodoPagamento.create({
+            data: { nome: metodo, disponivel: true }
+        });
+    }
+    console.log(`${metodosPagamento.length} métodos de pagamento criados.`);
 
     // ---------------------------------------------------
     // CUPONS
